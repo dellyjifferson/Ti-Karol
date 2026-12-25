@@ -1,499 +1,101 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tikawol Manager</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --accent: #f59e0b;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
-    }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 18px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-    header h1 { font-size: 1.25rem; font-weight: 700; }
-    header p { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
-    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 9px 4px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--card);
-      color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(15,23,42,0.05);
-      border: 1px solid var(--border);
-    }
-    .card h2 { font-size: 1rem; margin-bottom: 10px; }
-    .progress-wrap { margin-top: 8px; }
-    .progress-bar {
-      width: 100%;
-      height: 14px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), #14b8a6);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      margin-top: 6px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat .label { font-size: 0.75rem; color: var(--muted); }
-    .stat .value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-    .stat .value.green { color: var(--success); }
-    .stat .value.red { color: var(--danger); }
-    .stat .value.amber { color: #b45309; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:active { background: var(--primary-dark); }
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .btn-pay { background: #dcfce7; color: #166534; }
-    .btn-del { background: #fee2e2; color: #991b1b; }
-    .filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .item-name { font-weight: 700; font-size: 0.95rem; }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .badge.paye { background: #dcfce7; color: #166534; }
-    .badge.encours { background: #fef3c7; color: #92400e; }
-    .badge.apayer { background: #fee2e2; color: #991b1b; }
-    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .item-actions { display: flex; gap: 6px; margin-top: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 700; }
-    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 20px 10px; }
-    footer {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      padding: 18px 14px 28px;
-    }
-    footer strong { color: var(--primary); }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ti Karol — Gestion d'entreprise</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Tikawol Manager</h1>
-    <p id="headerSubtitle">Objectif : 1 500 tikawol / jour</p>
-  </header>
-
-  <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="dashboard">Accueil</button>
-      <button class="tab-btn" data-tab="revendeurs">Revendeurs</button>
-      <button class="tab-btn" data-tab="resume">Par jour</button>
-      <button class="tab-btn" data-tab="params">Réglages</button>
-    </div>
-
-    <!-- ACCUEIL -->
-    <section id="dashboard" class="section active">
-      <div class="card">
-        <h2 id="todayTitle">Objectif du jour</h2>
-        <div class="progress-wrap">
-          <div class="progress-bar"><div class="progress-fill" id="goalFill"></div></div>
-          <div class="progress-meta">
-            <span id="goalCount">0 / 1 500</span>
-            <span id="goalRemaining">Reste : 1 500</span>
-          </div>
-        </div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="images/Ti Karol Ice Cream Growth Logo.png" alt="Logo Ti Karol">
+        <div><div class="brand-name">Ti Karol</div><div class="brand-sub">Gestion d'entreprise</div></div>
       </div>
-
-      <div class="stats-grid">
-        <div class="stat">
-          <div class="label">Ventes du jour</div>
-          <div class="value" id="statVentes">0 HTG</div>
-        </div>
-        <div class="stat">
-          <div class="label">Déjà encaissé</div>
-          <div class="value green" id="statEncaisse">0 HTG</div>
-        </div>
-        <div class="stat">
-          <div class="label">Dettes dehors</div>
-          <div class="value red" id="statDettes">0 HTG</div>
-        </div>
-        <div class="stat">
-          <div class="label">Bénéfice réel</div>
-          <div class="value amber" id="statBenefice">0 HTG</div>
-        </div>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Vue d'ensemble</span></button>
+        <button class="nav-item" data-view="sales"><i data-lucide="shopping-bag"></i><span>Ventes</span></button>
+        <button class="nav-item" data-view="production"><i data-lucide="factory"></i><span>Production</span></button>
+        <button class="nav-item" data-view="stock"><i data-lucide="package"></i><span>Stocks</span></button>
+        <button class="nav-item" data-view="deliveries"><i data-lucide="truck"></i><span>Livraisons</span></button>
+        <button class="nav-item" data-view="resellers"><i data-lucide="users"></i><span>Revendeurs</span></button>
+        <button class="nav-item" data-view="finances"><i data-lucide="wallet-cards"></i><span>Finances</span></button>
+        <button class="nav-item" data-view="reports"><i data-lucide="file-chart-column"></i><span>Rapports</span></button>
+      </nav>
+      <div class="nav-spacer"></div>
+      <div class="nav">
+        <button class="nav-item" data-view="settings"><i data-lucide="settings"></i><span>Paramètres</span></button>
+        <button class="nav-item" id="helpBtn"><i data-lucide="circle-help"></i><span>Aide et assistance</span></button>
       </div>
+      <div class="profile">
+        <div class="avatar">TK</div>
+        <div><strong>Équipe Ti Karol</strong><span id="businessName">Atelier principal</span></div>
+      </div>
+    </aside>
 
-      <div class="card">
-        <h2>Ajouter une livraison</h2>
-        <form id="addForm">
-          <div class="row-2">
-            <div>
-              <label for="fDate">Date</label>
-              <input type="date" id="fDate" required />
-            </div>
-            <div>
-              <label for="fQty">Quantité</label>
-              <input type="number" id="fQty" min="1" placeholder="Ex: 150" required />
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir la navigation"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb">Ti Karol / <strong id="pageTitle">Vue d'ensemble</strong></div>
+        <div class="top-actions">
+          <label class="search"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Rechercher..."></label>
+          <button class="icon-btn" id="notificationBtn" aria-label="Notifications"><i data-lucide="bell"></i></button>
+          <button class="btn btn-primary" id="primaryAction"><i data-lucide="plus"></i><span>Nouvelle vente</span></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="overview">
+          <div class="page-head">
+            <div><h1>Bonjour, bienvenue sur Ti Karol.</h1><p>Voici les performances de votre entreprise aujourd'hui.</p></div>
+            <div class="head-actions">
+              <input class="date-control" id="dashboardDate" type="date">
+              <div class="period-tabs" id="periodTabs">
+                <button class="active" data-period="today">Aujourd'hui</button><button data-period="7d">7 jours</button><button data-period="30d">30 jours</button><button data-period="year">Cette année</button>
+              </div>
             </div>
           </div>
-          <label for="fName">Nom du revendeur</label>
-          <input type="text" id="fName" placeholder="Ex: Jean, Marie..." required />
-          <label for="fPaid">Montant déjà payé (HTG)</label>
-          <input type="number" id="fPaid" min="0" value="0" />
-          <button type="submit" class="btn btn-primary">Enregistrer la livraison</button>
-        </form>
-      </div>
-    </section>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="grid-2">
+            <article class="panel"><div class="panel-head"><h2>Performance des ventes</h2><div class="period-tabs" id="chartTabs"><button class="active" data-chart="revenue">Revenu</button><button data-chart="volume">Volume</button></div></div><div class="panel-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
+            <article class="panel"><div class="panel-head"><h2>Objectif de production</h2><span class="badge badge-success" id="objectiveStatus">En cours</span></div><div class="panel-body"><div class="progress-ring-wrap"><div class="progress-ring" id="progressRing"><span><strong id="progressPct">0%</strong><small>atteint</small></span></div><div class="objective-stats"><div class="objective-stat"><strong id="producedUnits">0</strong><span>unités produites</span></div><div class="objective-stat"><strong id="remainingUnits">0</strong><span>unités restantes</span></div><div class="objective-stat"><strong id="objectiveTarget">1 500</strong><span>objectif quotidien</span></div></div></div></div></article>
+          </div>
+          <div class="grid-3">
+            <article class="panel"><div class="panel-head"><h2>Activité récente</h2></div><div class="panel-body"><div class="activity" id="activityFeed"></div></div></article>
+            <article class="panel"><div class="panel-head"><h2>Meilleurs revendeurs</h2></div><div class="panel-body"><div class="rank-list" id="topResellers"></div></div></article>
+            <article class="panel"><div class="panel-head"><h2>Stock disponible</h2></div><div class="panel-body" id="stockOverview"></div></article>
+          </div>
+          <article class="panel"><div class="panel-head"><h2>Transactions récentes</h2><button class="btn btn-secondary" data-go="sales">Voir toutes les ventes</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Revendeur</th><th>Montant</th><th>Statut</th></tr></thead><tbody id="recentTransactions"></tbody></table></div></article>
+        </section>
 
-    <!-- REVENDEURS -->
-    <section id="revendeurs" class="section">
-      <div class="card">
-        <h2>Suivi des revendeurs</h2>
-        <div class="filters">
-          <button class="chip active" data-filter="all">Tous</button>
-          <button class="chip" data-filter="apayer">À payer</button>
-          <button class="chip" data-filter="encours">En cours</button>
-          <button class="chip" data-filter="paye">Payé</button>
-        </div>
-        <div id="revList"></div>
-      </div>
-    </section>
+        <section class="view" id="sales"><div class="page-head"><div><h1>Ventes</h1><p>Suivez votre chiffre d'affaires et vos encaissements.</p></div></div><div class="summary-grid" id="salesSummary"></div><div class="panel"><div class="panel-head"><h2>Historique des ventes</h2></div><div class="toolbar"><label class="search"><i data-lucide="search"></i><input class="table-search" data-table="salesTable" placeholder="Rechercher une vente"></label><div class="toolbar-spacer"></div><div class="filter-group" data-filter-group="salesStatus"><button class="active" data-filter="all">Tous</button><button data-filter="paid">Payé</button><button data-filter="partial">Partiel</button><button data-filter="pending">À payer</button></div></div><div class="table-wrap"><table id="salesTable"><thead><tr><th>Date</th><th>Produit</th><th>Revendeur</th><th>Quantité</th><th>Montant</th><th>Payé</th><th>Statut</th><th></th></tr></thead><tbody id="salesBody"></tbody></table></div></div></section>
 
-    <!-- RESUME PAR JOUR -->
-    <section id="resume" class="section">
-      <div class="card">
-        <h2>Résumé par jour</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Qté</th>
-                <th>Encaissé</th>
-                <th>Dettes</th>
-                <th>Bénéf.</th>
-              </tr>
-            </thead>
-            <tbody id="resumeBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        <section class="view" id="production"><div class="page-head"><div><h1>Production</h1><p>Planifiez la fabrication et suivez vos dépenses.</p></div><button class="btn btn-primary" data-modal="productionModal"><i data-lucide="plus"></i>Enregistrer la production</button></div><div class="summary-grid" id="productionSummary"></div><div class="grid-2"><article class="panel"><div class="panel-head"><h2>Performance de production</h2></div><div class="panel-body"><div class="chart-wrap"><canvas id="productionChart"></canvas></div></div></article><article class="panel"><div class="panel-head"><h2>Historique</h2></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Unités</th><th>Dépenses</th><th>Coût/unité</th></tr></thead><tbody id="productionBody"></tbody></table></div></article></div></section>
 
-    <!-- REGLAGES -->
-    <section id="params" class="section">
-      <div class="card">
-        <h2>Paramètres du business</h2>
-        <form id="settingsForm">
-          <label for="pGoal">Objectif quotidien (tikawol)</label>
-          <input type="number" id="pGoal" min="1" required />
-          <label for="pPrice">Prix de vente unitaire (HTG)</label>
-          <input type="number" id="pPrice" min="1" required />
-          <label for="pCost">Dépense de production par jour (HTG)</label>
-          <input type="number" id="pCost" min="0" required />
-          <button type="submit" class="btn btn-primary">Enregistrer les réglages</button>
-        </form>
-      </div>
-    </section>
+        <section class="view" id="stock"><div class="page-head"><div><h1>Stocks</h1><p>Contrôlez les entrées, sorties et niveaux disponibles.</p></div><button class="btn btn-primary" data-modal="stockModal"><i data-lucide="plus"></i>Ajuster le stock</button></div><div class="summary-grid" id="stockSummary"></div><article class="panel"><div class="panel-head"><h2>Mouvements d'inventaire</h2></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th>Quantité</th><th>Motif</th></tr></thead><tbody id="stockBody"></tbody></table></div></article></section>
 
-    <footer>
-      Créé par <strong>Jude</strong>
-    </footer>
+        <section class="view" id="deliveries"><div class="page-head"><div><h1>Livraisons</h1><p>Gérez les expéditions et les soldes des revendeurs.</p></div><button class="btn btn-primary" data-modal="deliveryModal"><i data-lucide="plus"></i>Nouvelle livraison</button></div><div class="summary-grid" id="deliverySummary"></div><div class="panel"><div class="toolbar"><label class="search"><i data-lucide="search"></i><input class="table-search" data-table="deliveryTable" placeholder="Rechercher une livraison"></label><div class="toolbar-spacer"></div><div class="filter-group" data-filter-group="deliveryStatus"><button class="active" data-filter="all">Tous</button><button data-filter="pending">À payer</button><button data-filter="partial">Partiel</button><button data-filter="paid">Payé</button></div></div><div class="table-wrap"><table id="deliveryTable"><thead><tr><th>Date</th><th>Revendeur</th><th>Quantité</th><th>Valeur</th><th>Payé</th><th>Reste</th><th>Statut</th><th></th></tr></thead><tbody id="deliveryBody"></tbody></table></div></div></section>
+
+        <section class="view" id="resellers"><div class="page-head"><div><h1>Revendeurs</h1><p>Centralisez les comptes et historiques de paiement.</p></div><button class="btn btn-primary" data-modal="resellerModal"><i data-lucide="plus"></i>Ajouter un revendeur</button></div><div class="summary-grid" id="resellerSummary"></div><article class="panel"><div class="panel-head"><h2>Répertoire des revendeurs</h2></div><div class="toolbar"><label class="search"><i data-lucide="search"></i><input class="table-search" data-table="resellerTable" placeholder="Rechercher un revendeur"></label></div><div class="table-wrap"><table id="resellerTable"><thead><tr><th>Revendeur</th><th>Contact</th><th>Unités achetées</th><th>Total facturé</th><th>Payé</th><th>Solde</th><th></th></tr></thead><tbody id="resellerBody"></tbody></table></div></article></section>
+
+        <section class="view" id="finances"><div class="page-head"><div><h1>Finances</h1><p>Pilotez les revenus, encaissements et rentabilité.</p></div><button class="btn btn-secondary" id="exportFinanceBtn"><i data-lucide="download"></i>Exporter</button></div><div class="summary-grid" id="financeSummary"></div><div class="grid-2"><article class="panel"><div class="panel-head"><h2>Flux de trésorerie</h2></div><div class="panel-body"><div class="chart-wrap"><canvas id="financeChart"></canvas></div></div></article><article class="panel"><div class="panel-head"><h2>Répartition financière</h2></div><div class="panel-body" id="financeBreakdown"></div></article></div></section>
+
+        <section class="view" id="reports"><div class="page-head"><div><h1>Rapports</h1><p>Analysez les performances et préparez vos exports.</p></div><button class="btn btn-primary" id="exportReportBtn"><i data-lucide="download"></i>Exporter le rapport</button></div><div class="summary-grid" id="reportSummary"></div><div class="grid-2"><article class="panel"><div class="panel-head"><h2>Ventes et production</h2><select class="select-control" id="reportPeriod"><option value="7d">7 derniers jours</option><option value="30d">30 derniers jours</option><option value="year">Cette année</option></select></div><div class="panel-body"><div class="chart-wrap"><canvas id="reportChart"></canvas></div></div></article><article class="panel"><div class="panel-head"><h2>Rapports disponibles</h2></div><div class="panel-body" id="reportList"></div></article></div></section>
+
+        <section class="view" id="settings"><div class="page-head"><div><h1>Paramètres</h1><p>Configurez les informations de votre entreprise.</p></div></div><div class="settings-grid"><form class="settings-card" id="settingsForm"><h2>Informations générales</h2><div class="panel-body"><div class="form-grid"><div class="field"><label>Nom de l'entreprise</label><input name="businessName" required></div><div class="field"><label>Devise</label><input name="currency" value="HTG" readonly></div><div class="field"><label>Objectif quotidien</label><input name="goal" type="number" min="1" required></div><div class="field"><label>Prix de vente unitaire</label><input name="price" type="number" min="1" required></div><div class="field"><label>Coût de production/unité</label><input name="costPerUnit" type="number" min="0" required></div><div class="field"><label>Seuil d'alerte stock</label><input name="stockAlert" type="number" min="1" required></div></div></div><div class="modal-foot"><button class="btn btn-primary" type="submit">Enregistrer</button></div></form><aside class="settings-card"><h2>Préférences</h2><div class="panel-body"><div class="toggle-row"><span>Alertes de stock</span><button class="switch on" type="button" aria-label="Alertes de stock"></button></div><div class="toggle-row"><span>Notifications de paiement</span><button class="switch on" type="button" aria-label="Notifications de paiement"></button></div><div class="toggle-row"><span>Rapports quotidiens</span><button class="switch" type="button" aria-label="Rapports quotidiens"></button></div></div></aside></div></section>
+      </div>
+    </main>
   </div>
 
-  <script>
-    const STORAGE_KEY = "tikawol_manager_data_v1";
-    const SETTINGS_KEY = "tikawol_manager_settings_v1";
-
-    const todayStr = () => new Date().toISOString().split("T")[0];
-    const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
-
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
-      goal: 1500,
-      price: 14,
-      cost: 10000
-    };
-    let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    let currentFilter = "all";
-
-    function saveAll() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    }
-
-    function getStatus(due, paid) {
-      if (paid >= due && due > 0) return { code: "paye", label: "Payé" };
-      if (paid > 0 && paid < due) return { code: "encours", label: "En cours" };
-      return { code: "apayer", label: "À payer" };
-    }
-
-    function render() {
-      document.getElementById("headerSubtitle").textContent =
-        `Objectif : ${fmt(settings.goal)} tikawol / jour • ${fmt(settings.price)} HTG / unité`;
-
-      const today = todayStr();
-      const todayRecs = records.filter(r => r.date === today);
-      const qtyToday = todayRecs.reduce((s, r) => s + r.qty, 0);
-      const ventesToday = todayRecs.reduce((s, r) => s + r.qty * settings.price, 0);
-      const paidToday = todayRecs.reduce((s, r) => s + r.paid, 0);
-      const debtToday = Math.max(0, ventesToday - paidToday);
-      const realProfit = paidToday - (todayRecs.length ? settings.cost : 0);
-
-      const pct = Math.min(100, Math.round((qtyToday / settings.goal) * 100));
-      document.getElementById("goalFill").style.width = pct + "%";
-      document.getElementById("goalCount").textContent = `${fmt(qtyToday)} / ${fmt(settings.goal)}`;
-      const rem = Math.max(0, settings.goal - qtyToday);
-      document.getElementById("goalRemaining").textContent = rem === 0 ? "Objectif atteint !" : `Reste : ${fmt(rem)}`;
-
-      document.getElementById("statVentes").textContent = `${fmt(ventesToday)} HTG`;
-      document.getElementById("statEncaisse").textContent = `${fmt(paidToday)} HTG`;
-      document.getElementById("statDettes").textContent = `${fmt(debtToday)} HTG`;
-      document.getElementById("statBenefice").textContent = `${fmt(realProfit)} HTG`;
-
-      // Liste revendeurs
-      const revList = document.getElementById("revList");
-      const filtered = records
-        .slice()
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-        .filter(r => {
-          const st = getStatus(r.qty * settings.price, r.paid);
-          return currentFilter === "all" || st.code === currentFilter;
-        });
-
-      if (!filtered.length) {
-        revList.innerHTML = `<div class="empty">Aucune livraison trouvée.</div>`;
-      } else {
-        revList.innerHTML = filtered.map(r => {
-          const due = r.qty * settings.price;
-          const rest = Math.max(0, due - r.paid);
-          const st = getStatus(due, r.paid);
-          return `
-            <div class="item">
-              <div class="item-top">
-                <div class="item-name">${r.name}</div>
-                <span class="badge ${st.code}">${st.label}</span>
-              </div>
-              <div class="item-meta">
-                ${r.date} • ${fmt(r.qty)} tikawol • Total : ${fmt(due)} HTG<br>
-                Payé : ${fmt(r.paid)} HTG • Reste : <strong>${fmt(rest)} HTG</strong>
-              </div>
-              <div class="item-actions">
-                ${rest > 0 ? `<button class="btn-sm btn-pay" onclick="markPaid(${r.id})">Encaisser ${fmt(rest)} HTG</button>` : ""}
-                <button class="btn-sm btn-del" onclick="deleteRec(${r.id})">Supprimer</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Résumé par jour
-      const byDate = {};
-      records.forEach(r => {
-        if (!byDate[r.date]) byDate[r.date] = { qty: 0, due: 0, paid: 0 };
-        byDate[r.date].qty += r.qty;
-        byDate[r.date].due += r.qty * settings.price;
-        byDate[r.date].paid += r.paid;
-      });
-      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-      const resumeBody = document.getElementById("resumeBody");
-      if (!dates.length) {
-        resumeBody.innerHTML = `<tr><td colspan="5" class="empty">Aucune donnée enregistrée.</td></tr>`;
-      } else {
-        resumeBody.innerHTML = dates.map(d => {
-          const row = byDate[d];
-          const debt = Math.max(0, row.due - row.paid);
-          const benef = row.paid - settings.cost;
-          return `
-            <tr>
-              <td>${d}</td>
-              <td>${fmt(row.qty)}</td>
-              <td>${fmt(row.paid)}</td>
-              <td>${fmt(debt)}</td>
-              <td>${fmt(benef)}</td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      // Settings inputs
-      document.getElementById("pGoal").value = settings.goal;
-      document.getElementById("pPrice").value = settings.price;
-      document.getElementById("pCost").value = settings.cost;
-    }
-
-    window.markPaid = (id) => {
-      const rec = records.find(r => r.id === id);
-      if (!rec) return;
-      rec.paid = rec.qty * settings.price;
-      saveAll();
-      render();
-    };
-
-    window.deleteRec = (id) => {
-      if (!confirm("Supprimer cette livraison ?")) return;
-      records = records.filter(r => r.id !== id);
-      saveAll();
-      render();
-    };
-
-    document.getElementById("addForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const date = document.getElementById("fDate").value;
-      const qty = parseInt(document.getElementById("fQty").value, 10);
-      const name = document.getElementById("fName").value.trim();
-      const paid = parseInt(document.getElementById("fPaid").value || "0", 10);
-      if (!date || !qty || !name) return;
-      records.push({ id: Date.now(), date, qty, name, paid });
-      saveAll();
-      document.getElementById("fQty").value = "";
-      document.getElementById("fName").value = "";
-      document.getElementById("fPaid").value = "0";
-      render();
-    });
-
-    document.getElementById("settingsForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      settings.goal = parseInt(document.getElementById("pGoal").value, 10) || 1500;
-      settings.price = parseInt(document.getElementById("pPrice").value, 10) || 14;
-      settings.cost = parseInt(document.getElementById("pCost").value, 10) || 10000;
-      saveAll();
-      render();
-      alert("Réglages enregistrés !");
-    });
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        currentFilter = chip.dataset.filter;
-        render();
-      });
-    });
-
-    document.getElementById("fDate").value = todayStr();
-    render();
-  </script>
+  <div class="modal-backdrop" id="saleModal"><div class="modal"><div class="modal-head"><h2>Nouvelle vente</h2><button class="modal-close" data-close><i data-lucide="x"></i></button></div><form id="saleForm"><div class="modal-body"><div class="form-grid"><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Revendeur / client</label><select name="resellerId" required></select></div><div class="field"><label>Quantité</label><input name="quantity" type="number" min="1" required></div><div class="field"><label>Prix unitaire (HTG)</label><input name="price" type="number" min="1" required></div><div class="field"><label>Montant payé</label><input name="paid" type="number" min="0" value="0"></div><div class="field"><label>Mode de paiement</label><select name="paymentMethod"><option>Espèces</option><option>MonCash</option><option>NatCash</option><option>Banque</option></select></div></div></div><div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div></form></div></div>
+  <div class="modal-backdrop" id="deliveryModal"><div class="modal"><div class="modal-head"><h2>Nouvelle livraison</h2><button class="modal-close" data-close><i data-lucide="x"></i></button></div><form id="deliveryForm"><div class="modal-body"><div class="form-grid"><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Revendeur</label><select name="resellerId" required></select></div><div class="field"><label>Quantité</label><input name="quantity" type="number" min="1" required></div><div class="field"><label>Prix unitaire</label><input name="price" type="number" min="1" required></div><div class="field"><label>Montant payé</label><input name="paid" type="number" min="0" value="0"></div></div></div><div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div></form></div></div>
+  <div class="modal-backdrop" id="resellerModal"><div class="modal"><div class="modal-head"><h2 id="resellerModalTitle">Ajouter un revendeur</h2><button class="modal-close" data-close><i data-lucide="x"></i></button></div><form id="resellerForm"><input name="id" type="hidden"><div class="modal-body"><div class="form-grid"><div class="field"><label>Nom</label><input name="name" required></div><div class="field"><label>Téléphone</label><input name="phone" required></div><div class="field"><label>Adresse</label><input name="address"></div><div class="field"><label>Zone</label><input name="zone"></div></div></div><div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div></form></div></div>
+  <div class="modal-backdrop" id="productionModal"><div class="modal"><div class="modal-head"><h2>Enregistrer la production</h2><button class="modal-close" data-close><i data-lucide="x"></i></button></div><form id="productionForm"><div class="modal-body"><div class="form-grid"><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Unités produites</label><input name="quantity" type="number" min="1" required></div><div class="field"><label>Dépenses totales (HTG)</label><input name="expense" type="number" min="0" required></div></div></div><div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div></form></div></div>
+  <div class="modal-backdrop" id="stockModal"><div class="modal"><div class="modal-head"><h2>Ajuster le stock</h2><button class="modal-close" data-close><i data-lucide="x"></i></button></div><form id="stockForm"><div class="modal-body"><div class="form-grid"><div class="field"><label>Date</label><input name="date" type="date" required></div><div class="field"><label>Type de mouvement</label><select name="type"><option value="in">Entrée</option><option value="out">Sortie</option><option value="adjustment">Ajustement</option></select></div><div class="field"><label>Quantité</label><input name="quantity" type="number" min="1" required></div><div class="field"><label>Motif</label><input name="reason" required></div></div></div><div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="submit">Appliquer</button></div></form></div></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 </body>
 </html>
