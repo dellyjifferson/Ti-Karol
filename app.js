@@ -107,6 +107,11 @@ function init() {
   setInitialDates();
   renderAll();
   if (window.lucide) lucide.createIcons();
+  window.setTimeout(() => {
+    const loadingScreen = document.getElementById("loadingScreen");
+    loadingScreen.classList.add("is-done");
+    loadingScreen.setAttribute("aria-hidden", "true");
+  }, 850);
 }
 
 function bindNavigation() {
