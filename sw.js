@@ -1,4 +1,4 @@
-const CACHE_NAME = "ti-karol-v7";
+const CACHE_NAME = "ti-karol-v8";
 const APP_FILES = [
   "./",
   "./index.html",

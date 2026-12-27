@@ -267,6 +267,22 @@ tbody tr:hover { background: #fcfcfb; }
   .mobile-nav-item svg { width:19px; height:19px; }
   .mobile-nav-item.active { color:var(--primary); background:#f4f1fa; font-weight:700; }
   button, .btn, select { min-height:44px; }
+  #settings .toggle-row { min-height:56px; gap:12px; }
+  #settings .toggle-row > span { flex:1; min-width:0; line-height:1.35; }
+  #settings .toggle-row .switch {
+    position:relative; flex:none; width:48px; height:44px; min-height:44px; padding:0;
+    border:0; border-radius:8px; background:transparent;
+  }
+  #settings .toggle-row .switch::after {
+    content:""; position:absolute; inset:9px 3px; border-radius:999px; background:#d4d4d8;
+    transition:background .16s ease;
+  }
+  #settings .toggle-row .switch::before {
+    position:absolute; z-index:1; top:13px; left:6px; width:18px; height:18px;
+    border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:transform .16s ease;
+  }
+  #settings .toggle-row .switch.on::after { background:var(--primary); }
+  #settings .toggle-row .switch.on::before { transform:translateX(20px); }
   .field input, .field select, .search input, .select-control, .date-control { min-height:44px; font-size:16px; }
   .table-wrap { overflow:visible; }
   .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display:block; width:100%; }
