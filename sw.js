@@ -1,4 +1,4 @@
-const CACHE_NAME = "ti-karol-v6";
+const CACHE_NAME = "ti-karol-v7";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -15,22 +15,25 @@ const APP_FILES = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => Promise.all(APP_FILES.map(async file => {
-    const response = await fetch(file, { cache: "reload" });
-    if (!response.ok) throw new Error(`Impossible de précacher ${file}: ${response.status}`);
-    await cache.put(file, response);
-  }))));
-  self.skipWaiting();
+  event.waitUntil(Promise.all([
+    caches.open(CACHE_NAME).then(cache => Promise.all(APP_FILES.map(async file => {
+      const request = new Request(new URL(file, self.registration.scope), { cache: "reload" });
+      const response = await fetch(request);
+      if (!response.ok) throw new Error(`Impossible de précacher ${file}: ${response.status}`);
+      await cache.put(request, response);
+    }))),
+    self.skipWaiting()
+  ]));
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
+  event.waitUntil(Promise.all([
     caches.keys().then(keys => Promise.all(
       keys.filter(key => key.startsWith("ti-karol-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+    )),
+    self.clients.claim()
+  ]));
 });
 
 self.addEventListener("fetch", event => {
@@ -38,8 +41,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
       if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        return caches.open(CACHE_NAME).then(cache => cache.put(event.request, response.clone()).then(() => response));
       }
       return response;
     }))
