@@ -156,6 +156,9 @@ function init() {
   bindGlobalActions();
   setInitialDates();
   renderAll();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(error => toast(`Installation hors ligne indisponible : ${error.message}`));
+  }
   if (window.lucide) lucide.createIcons();
   window.setTimeout(() => {
     const loadingScreen = document.getElementById("loadingScreen");

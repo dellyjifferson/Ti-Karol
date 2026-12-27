@@ -2,17 +2,22 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Ti Karol — Gestion d'entreprise</title>
+  <meta name="theme-color" content="#4c1d95">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ti Karol">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="vendor/lucide.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-label="Chargement de Ti Karol">
     <div class="loading-content">
-      <img src="images/Ti Karol Ice Cream Growth Logo.png" alt="Ti Karol">
+      <img src="images/ti-karol-logo.png" alt="Ti Karol">
       <span class="loading-title">Ti Karol</span>
       <span class="loading-subtitle">Préparation de votre espace de travail</span>
       <div class="loading-track" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100">
@@ -23,7 +28,7 @@
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <img src="images/Ti Karol Ice Cream Growth Logo.png" alt="Logo Ti Karol">
+        <img src="images/ti-karol-logo.png" alt="Logo Ti Karol">
         <div><div class="brand-name">Ti Karol</div><div class="brand-sub">Gestion d'entreprise</div></div>
       </div>
       <nav class="nav" aria-label="Navigation principale">
